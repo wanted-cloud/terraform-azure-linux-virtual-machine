@@ -19,13 +19,13 @@ The following requirements are needed by this module:
 
 - <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) (>= 1.9)
 
-- <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) (>=4.20.0)
+- <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) (5.7.0)
 
 ## Providers
 
 The following providers are used by this module:
 
-- <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) (>=4.20.0)
+- <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) (5.7.0)
 
 ## Required Inputs
 
@@ -39,7 +39,7 @@ Type: `string`
 
 ### <a name="input_os_disk"></a> [os\_disk](#input\_os\_disk)
 
-Description: n/a
+Description: The OS disk configuration for the virtual machine.
 
 Type:
 
@@ -53,6 +53,10 @@ object({
     secure_vm_disk_encryption_set_id = optional(string, "")
     security_encryption_type         = optional(string, "")
     write_accelerator_enabled        = optional(bool, false)
+    diff_disk_settings = optional(object({
+      option    = string
+      placement = optional(string, "CacheDisk")
+    }), null)
   })
 ```
 
@@ -66,6 +70,21 @@ Type: `string`
 
 The following input variables are optional (have default values):
 
+### <a name="input_additional_capabilities"></a> [additional\_capabilities](#input\_additional\_capabilities)
+
+Description: Additional capabilities configuration.
+
+Type:
+
+```hcl
+object({
+    ultra_ssd_enabled   = optional(bool, false)
+    hibernation_enabled = optional(bool, false)
+  })
+```
+
+Default: `null`
+
 ### <a name="input_admin_password"></a> [admin\_password](#input\_admin\_password)
 
 Description: The password for the admin user.
@@ -73,6 +92,21 @@ Description: The password for the admin user.
 Type: `string`
 
 Default: `""`
+
+### <a name="input_admin_ssh_key"></a> [admin\_ssh\_key](#input\_admin\_ssh\_key)
+
+Description: One or more admin\_ssh\_key blocks for SSH authentication.
+
+Type:
+
+```hcl
+list(object({
+    public_key = string
+    username   = string
+  }))
+```
+
+Default: `[]`
 
 ### <a name="input_admin_username"></a> [admin\_username](#input\_admin\_username)
 
@@ -93,6 +127,36 @@ Default: `true`
 ### <a name="input_availability_set_id"></a> [availability\_set\_id](#input\_availability\_set\_id)
 
 Description: The ID of the availability set to which the virtual machine belongs.
+
+Type: `string`
+
+Default: `""`
+
+### <a name="input_boot_diagnostics"></a> [boot\_diagnostics](#input\_boot\_diagnostics)
+
+Description: Boot diagnostics configuration.
+
+Type:
+
+```hcl
+object({
+    storage_account_uri = optional(string, null)
+  })
+```
+
+Default: `null`
+
+### <a name="input_bypass_platform_safety_checks_on_user_schedule_enabled"></a> [bypass\_platform\_safety\_checks\_on\_user\_schedule\_enabled](#input\_bypass\_platform\_safety\_checks\_on\_user\_schedule\_enabled)
+
+Description: Whether to skip platform scheduled patching when a user schedule is associated with the VM.
+
+Type: `bool`
+
+Default: `false`
+
+### <a name="input_capacity_reservation_group_id"></a> [capacity\_reservation\_group\_id](#input\_capacity\_reservation\_group\_id)
+
+Description: The ID of the Capacity Reservation Group which the Virtual Machine should be allocated to.
 
 Type: `string`
 
@@ -178,6 +242,40 @@ Type: `string`
 
 Default: `"PT1H30M"`
 
+### <a name="input_gallery_application"></a> [gallery\_application](#input\_gallery\_application)
+
+Description: One or more gallery\_application blocks.
+
+Type:
+
+```hcl
+list(object({
+    version_id                                  = string
+    automatic_upgrade_enabled                   = optional(bool, false)
+    configuration_blob_uri                      = optional(string, "")
+    order                                       = optional(number, 0)
+    tag                                         = optional(string, "")
+    treat_failure_as_deployment_failure_enabled = optional(bool, false)
+  }))
+```
+
+Default: `[]`
+
+### <a name="input_identity"></a> [identity](#input\_identity)
+
+Description: An identity block for managed identity configuration.
+
+Type:
+
+```hcl
+object({
+    type         = string
+    identity_ids = optional(list(string), [])
+  })
+```
+
+Default: `null`
+
 ### <a name="input_identity_type"></a> [identity\_type](#input\_identity\_type)
 
 Description: Type of identity to use for the Azure service plan.
@@ -244,6 +342,20 @@ Type: `list(string)`
 
 Default: `[]`
 
+### <a name="input_os_image_notification"></a> [os\_image\_notification](#input\_os\_image\_notification)
+
+Description: OS image notification configuration.
+
+Type:
+
+```hcl
+object({
+    timeout = optional(string, "PT15M")
+  })
+```
+
+Default: `null`
+
 ### <a name="input_os_managed_disk_id"></a> [os\_managed\_disk\_id](#input\_os\_managed\_disk\_id)
 
 Description: The ID of the OS managed disk.
@@ -268,9 +380,33 @@ Type: `string`
 
 Default: `"ImageDefault"`
 
+### <a name="input_plan"></a> [plan](#input\_plan)
+
+Description: Plan block for marketplace images.
+
+Type:
+
+```hcl
+object({
+    name      = string
+    product   = string
+    publisher = string
+  })
+```
+
+Default: `null`
+
 ### <a name="input_platform_fault_domain"></a> [platform\_fault\_domain](#input\_platform\_fault\_domain)
 
 Description: The platform fault domain for the virtual machine.
+
+Type: `string`
+
+Default: `""`
+
+### <a name="input_priority"></a> [priority](#input\_priority)
+
+Description: The priority of this Virtual Machine. Possible values are Regular and Spot.
 
 Type: `string`
 
@@ -299,6 +435,23 @@ Description: The reboot setting for the virtual machine.
 Type: `string`
 
 Default: `""`
+
+### <a name="input_secret"></a> [secret](#input\_secret)
+
+Description: One or more secret blocks for Key Vault certificates.
+
+Type:
+
+```hcl
+list(object({
+    key_vault_id = string
+    certificate = list(object({
+      url = string
+    }))
+  }))
+```
+
+Default: `[]`
 
 ### <a name="input_secure_boot_enabled"></a> [secure\_boot\_enabled](#input\_secure\_boot\_enabled)
 
@@ -348,6 +501,21 @@ Description: Tags to be applied to the Azure virtual machine.
 Type: `map(string)`
 
 Default: `{}`
+
+### <a name="input_termination_notification"></a> [termination\_notification](#input\_termination\_notification)
+
+Description: Termination notification configuration for spot instances.
+
+Type:
+
+```hcl
+object({
+    enabled = bool
+    timeout = optional(string, "PT5M")
+  })
+```
+
+Default: `null`
 
 ### <a name="input_user_assigned_identity_ids"></a> [user\_assigned\_identity\_ids](#input\_user\_assigned\_identity\_ids)
 
@@ -401,8 +569,8 @@ Description: n/a
 
 The following resources are used by this module:
 
-- [azurerm_linux_virtual_machine.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/linux_virtual_machine) (resource)
-- [azurerm_resource_group.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/data-sources/resource_group) (data source)
+- [azurerm_linux_virtual_machine.this](https://registry.terraform.io/providers/hashicorp/azurerm/5.7.0/docs/resources/linux_virtual_machine) (resource)
+- [azurerm_resource_group.this](https://registry.terraform.io/providers/hashicorp/azurerm/5.7.0/docs/data-sources/resource_group) (data source)
 
 ## Usage
 
@@ -422,8 +590,68 @@ module "example" {
 The minimal usage for the module is as follows:
 
 ```hcl
-module "template" {
-    source = "../.."
+resource "azurerm_resource_group" "this" {
+  name     = "rg-linux-vm-basic-example"
+  location = "West Europe"
+}
+
+resource "azurerm_virtual_network" "this" {
+  name                = "vnet-basic-example"
+  address_space       = ["10.0.0.0/16"]
+  location            = azurerm_resource_group.this.location
+  resource_group_name = azurerm_resource_group.this.name
+
+  depends_on = [azurerm_resource_group.this]
+}
+
+resource "azurerm_subnet" "this" {
+  name                 = "subnet-basic-example"
+  resource_group_name  = azurerm_resource_group.this.name
+  virtual_network_name = azurerm_virtual_network.this.name
+  address_prefixes     = ["10.0.1.0/24"]
+
+  depends_on = [azurerm_virtual_network.this]
+}
+
+resource "azurerm_network_interface" "this" {
+  name                = "nic-basic-example"
+  location            = azurerm_resource_group.this.location
+  resource_group_name = azurerm_resource_group.this.name
+
+  ip_configuration {
+    name                          = "internal"
+    subnet_id                     = azurerm_subnet.this.id
+    private_ip_address_allocation = "Dynamic"
+  }
+
+  depends_on = [azurerm_subnet.this]
+}
+
+module "linux_virtual_machine" {
+  depends_on = [azurerm_resource_group.this, azurerm_network_interface.this]
+  source = "../.."
+
+  name                = "vm-basic-example"
+  resource_group_name = azurerm_resource_group.this.name
+  location           = azurerm_resource_group.this.location
+  size               = "Standard_B1s"
+  network_interface_ids = [azurerm_network_interface.this.id]
+
+  admin_username = "azureuser"
+  admin_password = "ComplexP@ssw0rd123!"
+  disable_password_authentication = false
+
+  os_disk = {
+    caching              = "ReadWrite"
+    storage_account_type = "Standard_LRS"
+  }
+
+  source_image_reference = {
+    publisher = "Canonical"
+    offer     = "0001-com-ubuntu-server-jammy"
+    sku       = "22_04-lts-gen2"
+    version   = "latest"
+  }
 }
 ```
 ## Contributing
